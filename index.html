@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -5,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#be185d">
 <title>ไดอารี่ความลับ (Secret Diary)</title>
+
 <style>
 :root{--bg:#fdf2f8;--card:#fff;--primary:#db2777;--primary-dark:#be185d;--pastel:#fce7f3;--pastel-text:#831843;--border:#fbcfe8;--text:#1e293b;--muted:#64748b;--danger:#dc2626;--star:#f59e0b;--shadow:0 8px 24px rgba(190,24,93,.08)}
 *{box-sizing:border-box}
@@ -25,14 +27,18 @@ textarea{min-height:150px;resize:vertical}
 .field{margin-bottom:13px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .btn{border:0;border-radius:10px;padding:10px 14px;font-weight:650}
-.btn-main{background:var(--primary);color:#fff}.btn-main:hover{background:var(--primary-dark)}
+.btn-main{background:var(--primary);color:#fff}
+.btn-main:hover{background:var(--primary-dark)}
 .btn-soft{background:var(--pastel);color:var(--pastel-text)}
 .btn-danger{background:#fee2e2;color:#991b1b}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .top-actions{display:flex;gap:8px;align-items:center}
 .notice{padding:11px 13px;border-radius:10px;margin:0 0 13px;display:none;white-space:pre-wrap;overflow-wrap:anywhere}
-.notice.show{display:block}.notice.ok{background:#dcfce7;color:#166534}.notice.err{background:#fee2e2;color:#991b1b}.notice.info{background:#eff6ff;color:#1e40af}
+.notice.show{display:block}
+.notice.ok{background:#dcfce7;color:#166534}
+.notice.err{background:#fee2e2;color:#991b1b}
+.notice.info{background:#eff6ff;color:#1e40af}
 .moods{display:flex;flex-wrap:wrap;gap:8px}
 .mood{border:1px solid var(--border);background:#fff;border-radius:999px;padding:7px 11px;color:var(--text)}
 .mood.active{background:var(--pastel);border:2px solid var(--primary);color:var(--pastel-text);padding:6px 10px}
@@ -61,295 +67,1559 @@ textarea{min-height:150px;resize:vertical}
 .auth-box{max-width:440px;margin:8vh auto}
 .hidden{display:none!important}
 hr{border:0;border-top:1px solid var(--border);margin:15px 0}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.header h1{font-size:1.05rem}.card{padding:14px}.entry-head{display:block}.top-actions .btn{padding:8px 10px}.day{min-height:37px;font-size:.82rem}}
+@media(max-width:620px){
+.grid{grid-template-columns:1fr}
+.header h1{font-size:1.05rem}
+.card{padding:14px}
+.entry-head{display:block}
+.top-actions .btn{padding:8px 10px}
+.day{min-height:37px;font-size:.82rem}
+}
 </style>
 </head>
+
 <body>
-<header class="header"><div class="header-inner"><div><h1>🔒 ไดอารี่ความลับของฉัน</h1><small>พื้นที่เล็ก ๆ สำหรับทุกความรู้สึก</small></div><div class="top-actions"><button id="logoutBtn" class="btn btn-soft hidden" type="button">ออกจากระบบ</button></div></div></header>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <h1>🔒 ไดอารี่ความลับของฉัน</h1>
+      <small>พื้นที่เล็ก ๆ สำหรับทุกความรู้สึก</small>
+    </div>
+    <div class="top-actions">
+      <button id="logoutBtn" class="btn btn-soft hidden" type="button">ออกจากระบบ</button>
+    </div>
+  </div>
+</header>
 
 <main class="wrap">
+
+<!-- ระบบสมาชิก -->
 <section id="authSection" class="card auth-box">
-  <h2>💗 เข้าสู่ไดอารี่ส่วนตัว</h2>
+
+  <h2 id="authHeading">💗 สมัครสมาชิกไดอารี่ส่วนตัว</h2>
+
   <div id="authNotice" class="notice"></div>
+
   <form id="loginForm">
-    <div class="field"><label for="email">อีเมล</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-    <div class="field"><label for="password">รหัสผ่าน</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="อย่างน้อย 6 ตัวอักษร"></div>
-    <div class="btn-row"><button class="btn btn-main" id="loginBtn" type="submit">เข้าสู่ระบบ</button><button class="btn btn-soft" id="signupBtn" type="button">สมัครบัญชีใหม่</button></div>
+
+    <div class="field">
+      <label for="username">ชื่อผู้ใช้</label>
+      <input
+        id="username"
+        type="text"
+        autocomplete="username"
+        minlength="3"
+        maxlength="32"
+        required
+        placeholder="กรอกชื่อที่ต้องการใช้">
+    </div>
+
+    <div id="signupFields">
+
+      <div class="grid">
+
+        <div class="field">
+          <label for="userAge">อายุ</label>
+          <input
+            id="userAge"
+            type="number"
+            min="13"
+            max="120"
+            placeholder="กรอกอายุ">
+        </div>
+
+        <div class="field">
+          <label for="birthYear">ปีเกิด</label>
+          <input
+            id="birthYear"
+            type="number"
+            min="1900"
+            max="2100"
+            placeholder="พ.ศ. หรือ ค.ศ.">
+        </div>
+
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="password">รหัสผ่าน</label>
+      <input
+        id="password"
+        type="password"
+        autocomplete="new-password"
+        minlength="6"
+        required
+        placeholder="อย่างน้อย 6 ตัวอักษร">
+    </div>
+
+    <div class="btn-row">
+
+      <button class="btn btn-main" id="loginBtn" type="submit">
+        สมัครสมาชิก
+      </button>
+
+      <button class="btn btn-soft" id="signupBtn" type="button">
+        มีบัญชีแล้ว? เข้าสู่ระบบ
+      </button>
+
+    </div>
+
   </form>
-  <p class="small" style="margin-top:12px">บัญชีนี้ใช้ Supabase Auth เพื่อให้แต่ละคนเห็นเฉพาะไดอารี่ของตนเอง</p>
+
+  <p class="small" style="margin-top:12px">
+    🔒 พื้นที่ส่วนตัวสำหรับบันทึกเรื่องราวของคุณ
+  </p>
+
 </section>
 
+
+<!-- ระบบไดอารี่เดิม -->
 <div id="appSection" class="hidden">
+
   <div id="appNotice" class="notice"></div>
+
   <nav class="tabs" aria-label="เมนูไดอารี่">
-    <button class="tab active" data-tab="write" type="button">✍️ เขียนไดอารี่</button>
-    <button class="tab" data-tab="list" type="button">📚 บันทึกของฉัน</button>
-    <button class="tab" data-tab="calendar" type="button">🗓️ ปฏิทิน</button>
+
+    <button class="tab active" data-tab="write" type="button">
+      ✍️ เขียนไดอารี่
+    </button>
+
+    <button class="tab" data-tab="list" type="button">
+      📚 บันทึกของฉัน
+    </button>
+
+    <button class="tab" data-tab="calendar" type="button">
+      🗓️ ปฏิทิน
+    </button>
+
   </nav>
 
+
+  <!-- เขียนไดอารี่ -->
   <section id="writePanel" class="card">
+
     <h2 id="formHeading">📝 เขียนบันทึกใหม่</h2>
+
     <form id="diaryForm">
-      <div class="field"><label for="diaryTitle">หัวข้อ</label><input id="diaryTitle" maxlength="140" required placeholder="วันนี้มีเรื่องอะไรเกิดขึ้น..."></div>
-      <div class="field"><label>วันนี้รู้สึกอย่างไร</label><div class="moods" id="moods">
-        <button class="mood active" type="button" data-mood="😊 มีความสุข">😊 มีความสุข</button>
-        <button class="mood" type="button" data-mood="🥰 อบอุ่น">🥰 อบอุ่น</button>
-        <button class="mood" type="button" data-mood="😌 สงบ">😌 สงบ</button>
-        <button class="mood" type="button" data-mood="😢 เศร้า">😢 เศร้า</button>
-        <button class="mood" type="button" data-mood="😡 หงุดหงิด">😡 หงุดหงิด</button>
-        <button class="mood" type="button" data-mood="😴 เหนื่อย">😴 เหนื่อย</button>
-        <button class="mood" type="button" data-mood="🤔 สับสน">🤔 สับสน</button>
-      </div></div>
-      <div class="field"><label for="diaryContent">เรื่องราวของวันนี้</label><textarea id="diaryContent" required placeholder="เขียนทุกอย่างที่อยากเก็บไว้ตรงนี้..."></textarea></div>
-      <div class="grid">
-        <div class="field"><label for="diaryDate">วันที่</label><input id="diaryDate" type="date" required></div>
-        <div class="field"><label for="diarySong">เพลงประจำวัน (ไม่บังคับ)</label><input id="diarySong" maxlength="200" placeholder="ชื่อเพลง / ศิลปิน"></div>
+
+      <div class="field">
+        <label for="diaryTitle">หัวข้อ</label>
+        <input
+          id="diaryTitle"
+          maxlength="140"
+          required
+          placeholder="วันนี้มีเรื่องอะไรเกิดขึ้น...">
       </div>
-      <div class="field"><label for="diaryImage">แนบรูปภาพ (ไม่บังคับ)</label><input id="diaryImage" type="file" accept="image/*"><img id="imagePreview" class="preview" alt="ตัวอย่างรูปภาพ"><div class="btn-row"><button id="removeImageBtn" class="btn btn-soft hidden" type="button">เอารูปออก</button></div><p class="small">แนะนำรูปไม่เกิน 1.5 MB ต่อภาพ</p></div>
-      <div class="btn-row"><button class="btn btn-main" id="saveBtn" type="submit">💾 บันทึกไดอารี่</button><button class="btn btn-soft hidden" id="cancelBtn" type="button">ยกเลิกการแก้ไข</button></div>
+
+      <div class="field">
+
+        <label>วันนี้รู้สึกอย่างไร</label>
+
+        <div class="moods" id="moods">
+
+          <button class="mood active" type="button" data-mood="😊 มีความสุข">😊 มีความสุข</button>
+          <button class="mood" type="button" data-mood="🥰 อบอุ่น">🥰 อบอุ่น</button>
+          <button class="mood" type="button" data-mood="😌 สงบ">😌 สงบ</button>
+          <button class="mood" type="button" data-mood="😢 เศร้า">😢 เศร้า</button>
+          <button class="mood" type="button" data-mood="😡 หงุดหงิด">😡 หงุดหงิด</button>
+          <button class="mood" type="button" data-mood="😴 เหนื่อย">😴 เหนื่อย</button>
+          <button class="mood" type="button" data-mood="🤔 สับสน">🤔 สับสน</button>
+
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="diaryContent">เรื่องราวของวันนี้</label>
+        <textarea
+          id="diaryContent"
+          required
+          placeholder="เขียนทุกอย่างที่อยากเก็บไว้ตรงนี้..."></textarea>
+      </div>
+
+      <div class="grid">
+
+        <div class="field">
+          <label for="diaryDate">วันที่</label>
+          <input id="diaryDate" type="date" required>
+        </div>
+
+        <div class="field">
+          <label for="diarySong">เพลงประจำวัน (ไม่บังคับ)</label>
+          <input
+            id="diarySong"
+            maxlength="200"
+            placeholder="ชื่อเพลง / ศิลปิน">
+        </div>
+
+      </div>
+
+      <div class="field">
+
+        <label for="diaryImage">แนบรูปภาพ (ไม่บังคับ)</label>
+
+        <input id="diaryImage" type="file" accept="image/*">
+
+        <img id="imagePreview" class="preview" alt="ตัวอย่างรูปภาพ">
+
+        <div class="btn-row">
+          <button id="removeImageBtn" class="btn btn-soft hidden" type="button">
+            เอารูปออก
+          </button>
+        </div>
+
+        <p class="small">แนะนำรูปไม่เกิน 1.5 MB ต่อภาพ</p>
+
+      </div>
+
+      <div class="btn-row">
+
+        <button class="btn btn-main" id="saveBtn" type="submit">
+          💾 บันทึกไดอารี่
+        </button>
+
+        <button class="btn btn-soft hidden" id="cancelBtn" type="button">
+          ยกเลิกการแก้ไข
+        </button>
+
+      </div>
+
     </form>
   </section>
 
+
+  <!-- รายการบันทึก -->
   <section id="listPanel" class="card hidden">
+
     <h2>📚 บันทึกของฉัน</h2>
+
     <div class="grid">
-      <div class="field"><label for="searchInput">ค้นหาบันทึก</label><input id="searchInput" type="search" placeholder="ค้นหาจากหัวข้อหรือเนื้อหา"></div>
-      <div class="field"><label for="filterMood">กรองตามอารมณ์</label><select id="filterMood"><option value="">ทุกอารมณ์</option><option>😊 มีความสุข</option><option>🥰 อบอุ่น</option><option>😌 สงบ</option><option>😢 เศร้า</option><option>😡 หงุดหงิด</option><option>😴 เหนื่อย</option><option>🤔 สับสน</option></select></div>
+
+      <div class="field">
+        <label for="searchInput">ค้นหาบันทึก</label>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="ค้นหาจากหัวข้อหรือเนื้อหา">
+      </div>
+
+      <div class="field">
+        <label for="filterMood">กรองตามอารมณ์</label>
+
+        <select id="filterMood">
+          <option value="">ทุกอารมณ์</option>
+          <option>😊 มีความสุข</option>
+          <option>🥰 อบอุ่น</option>
+          <option>😌 สงบ</option>
+          <option>😢 เศร้า</option>
+          <option>😡 หงุดหงิด</option>
+          <option>😴 เหนื่อย</option>
+          <option>🤔 สับสน</option>
+        </select>
+      </div>
+
     </div>
-    <div id="entryList"><div class="empty">กำลังโหลด...</div></div>
+
+    <div id="entryList">
+      <div class="empty">กำลังโหลด...</div>
+    </div>
+
   </section>
 
+
+  <!-- ปฏิทิน -->
   <section id="calendarPanel" class="card hidden">
-    <div class="calendar-head"><button id="prevMonth" class="btn btn-soft" type="button">◀ เดือนก่อน</button><strong id="monthLabel">ปฏิทิน</strong><button id="nextMonth" class="btn btn-soft" type="button">เดือนถัดไป ▶</button></div>
+
+    <div class="calendar-head">
+
+      <button id="prevMonth" class="btn btn-soft" type="button">
+        ◀ เดือนก่อน
+      </button>
+
+      <strong id="monthLabel">ปฏิทิน</strong>
+
+      <button id="nextMonth" class="btn btn-soft" type="button">
+        เดือนถัดไป ▶
+      </button>
+
+    </div>
+
     <div class="calendar" id="calendarGrid"></div>
-    <p class="small" style="margin-top:10px">วันที่มีพื้นหลังสีชมพูเข้มคือวันที่มีบันทึก กดวันที่เพื่อดูบันทึก</p>
+
+    <p class="small" style="margin-top:10px">
+      วันที่มีพื้นหลังสีชมพูเข้มคือวันที่มีบันทึก กดวันที่เพื่อดูบันทึก
+    </p>
+
     <div id="calendarEntries"></div>
+
   </section>
+
 </div>
 </main>
 
+
 <script>
 "use strict";
-// ตั้งค่าการเชื่อมต่อ Supabase
+
+// =====================================
+// SUPABASE CONFIGURATION
+// =====================================
+
 const SUPABASE_URL = "https://mimrcjizbkvxvxitrbgy.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_33MwadVocUjYqMfZn9Ibuw_V_mLeDet";
+
 const TABLE = "diary_entries";
+
 const API = SUPABASE_URL + "/rest/v1/" + TABLE;
+
 const AUTH = SUPABASE_URL + "/auth/v1";
+
 const SESSION_KEY = "secret_diary_session_v1";
+
 
 let session = null;
 let entries = [];
 let selectedMood = "😊 มีความสุข";
 let editingId = null;
 let imageData = null;
-let monthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+let authMode = "signup";
+
+let monthCursor = new Date(
+  new Date().getFullYear(),
+  new Date().getMonth(),
+  1
+);
+
 
 const $ = id => document.getElementById(id);
+
+
 const todayISO = () => {
   const d = new Date();
+
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 };
+
+
+// =====================================
+// USERNAME TO INTERNAL ACCOUNT ID
+// =====================================
+
+async function usernameToEmail(username) {
+
+  const normalized = username
+    .trim()
+    .normalize("NFKC")
+    .toLocaleLowerCase("th-TH");
+
+  const bytes = new TextEncoder().encode(normalized);
+
+  const hash = await crypto.subtle.digest(
+    "SHA-256",
+    bytes
+  );
+
+  const hex = Array.from(new Uint8Array(hash))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  return "diary-" + hex + "@users.secret-diary.com";
+}
+
+
+// =====================================
+// NOTICE
+// =====================================
+
 function notice(id, message, type="info") {
-  const el = $(id); el.textContent = message; el.className = "notice show " + type;
+
+  const el = $(id);
+
+  el.textContent = message;
+
+  el.className = "notice show " + type;
 }
-function clearNotice(id) { const el=$(id); el.textContent=""; el.className="notice"; }
+
+
+function clearNotice(id) {
+
+  const el = $(id);
+
+  el.textContent = "";
+
+  el.className = "notice";
+}
+
+
+// =====================================
+// SECURITY
+// =====================================
+
 function safe(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
 }
+
+
+// =====================================
+// SESSION
+// =====================================
+
 function getSession() {
-  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch { return null; }
+
+  try {
+    return JSON.parse(
+      localStorage.getItem(SESSION_KEY) || "null"
+    );
+  } catch {
+    return null;
+  }
 }
+
+
 function saveSession(value) {
+
   session = value;
-  if (value) localStorage.setItem(SESSION_KEY, JSON.stringify(value));
-  else localStorage.removeItem(SESSION_KEY);
+
+  if (value) {
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify(value)
+    );
+  } else {
+    localStorage.removeItem(SESSION_KEY);
+  }
 }
+
+
+// =====================================
+// SUPABASE AUTH
+// =====================================
+
 async function authRequest(path, body) {
-  const res = await fetch(AUTH + path, {method:"POST", headers:{"apikey":SUPABASE_KEY,"Content-Type":"application/json"}, body:JSON.stringify(body)});
-  const data = await res.json().catch(()=>({}));
-  if (!res.ok) throw new Error(data.msg || data.message || data.error_description || data.error || "เข้าสู่ระบบไม่สำเร็จ ("+res.status+")");
+
+  const res = await fetch(AUTH + path, {
+
+    method: "POST",
+
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify(body)
+
+  });
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+
+    throw new Error(
+      data.msg ||
+      data.message ||
+      data.error_description ||
+      data.error ||
+      "ดำเนินการไม่สำเร็จ (" + res.status + ")"
+    );
+  }
+
   return data;
 }
+
+
 async function refreshSession() {
+
   if (!session?.refresh_token) return false;
+
   try {
-    const data = await authRequest("/token?grant_type=refresh_token", {refresh_token:session.refresh_token});
-    saveSession(data); return true;
-  } catch { saveSession(null); return false; }
+
+    const data = await authRequest(
+      "/token?grant_type=refresh_token",
+      {
+        refresh_token: session.refresh_token
+      }
+    );
+
+    saveSession(data);
+
+    return true;
+
+  } catch {
+
+    saveSession(null);
+
+    return false;
+  }
 }
+
+
+// =====================================
+// SUPABASE DATABASE API
+// =====================================
+
 async function api(path="", options={}) {
-  if (!session?.access_token) throw new Error("กรุณาเข้าสู่ระบบใหม่");
+
+  if (!session?.access_token) {
+    throw new Error("กรุณาเข้าสู่ระบบใหม่");
+  }
+
   const send = () => fetch(API + path, {
-    method:options.method || "GET",
-    headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token,"Content-Type":"application/json","Prefer":options.prefer || "return=representation"},
-    body:options.body ? JSON.stringify(options.body) : undefined
+
+    method: options.method || "GET",
+
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + session.access_token,
+      "Content-Type": "application/json",
+      "Prefer": options.prefer || "return=representation"
+    },
+
+    body: options.body
+      ? JSON.stringify(options.body)
+      : undefined
+
   });
+
   let res = await send();
-  if (res.status === 401 && await refreshSession()) res = await send();
+
+  if (res.status === 401 && await refreshSession()) {
+    res = await send();
+  }
+
   const raw = await res.text();
-  if (!res.ok) throw new Error("Supabase "+res.status+": "+raw);
+
+  if (!res.ok) {
+    throw new Error("Supabase " + res.status + ": " + raw);
+  }
+
   return raw ? JSON.parse(raw) : [];
 }
+
+
+// =====================================
+// SHOW APP
+// =====================================
+
 function showApp(isLoggedIn) {
-  $("authSection").classList.toggle("hidden",isLoggedIn);
-  $("appSection").classList.toggle("hidden",!isLoggedIn);
-  $("logoutBtn").classList.toggle("hidden",!isLoggedIn);
+
+  $("authSection").classList.toggle(
+    "hidden",
+    isLoggedIn
+  );
+
+  $("appSection").classList.toggle(
+    "hidden",
+    !isLoggedIn
+  );
+
+  $("logoutBtn").classList.toggle(
+    "hidden",
+    !isLoggedIn
+  );
 }
-async function login(email,password) {
-  const data = await authRequest("/token?grant_type=password",{email,password});
-  saveSession(data); showApp(true); await loadEntries();
+
+
+// =====================================
+// LOGIN
+// =====================================
+
+async function login(username, password) {
+
+  const email = await usernameToEmail(username);
+
+  const data = await authRequest(
+    "/token?grant_type=password",
+    {
+      email,
+      password
+    }
+  );
+
+  saveSession(data);
+
+  showApp(true);
+
+  await loadEntries();
 }
-async function signup(email,password) {
-  const data = await authRequest("/signup",{email,password});
+
+
+// =====================================
+// SIGNUP
+// =====================================
+
+async function signup(username, password, age, birthYear) {
+
+  const email = await usernameToEmail(username);
+
+  const data = await authRequest("/signup", {
+
+    email,
+
+    password,
+
+    data: {
+      display_name: username.trim(),
+      age: Number(age),
+      birth_year: Number(birthYear)
+    }
+
+  });
+
   if (data.access_token) {
-    saveSession(data); showApp(true); await loadEntries();
-  } else {
-    notice("authNotice","สมัครบัญชีสำเร็จแล้ว กรุณาตรวจอีเมลเพื่อยืนยันบัญชี จากนั้นกลับมาเข้าสู่ระบบ","ok");
-  }
-}
-$("loginForm").addEventListener("submit",async e=>{
-  e.preventDefault(); clearNotice("authNotice");
-  const btn=$("loginBtn"); btn.disabled=true; btn.textContent="กำลังเข้าสู่ระบบ...";
-  try { await login($("email").value.trim(),$("password").value); }
-  catch(err){ notice("authNotice",err.message,"err"); }
-  finally {btn.disabled=false;btn.textContent="เข้าสู่ระบบ";}
-});
-$("signupBtn").addEventListener("click",async()=>{
-  clearNotice("authNotice");
-  const email=$("email").value.trim(), password=$("password").value;
-  if(!email || password.length<6){notice("authNotice","กรุณากรอกอีเมลและรหัสผ่านอย่างน้อย 6 ตัวอักษร","err");return;}
-  $("signupBtn").disabled=true;
-  try{await signup(email,password);}
-  catch(err){notice("authNotice",err.message,"err");}
-  finally{$("signupBtn").disabled=false;}
-});
-$("logoutBtn").addEventListener("click",async()=>{
-  try{if(session?.access_token) await fetch(AUTH+"/logout",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});}catch{}
-  saveSession(null); entries=[]; showApp(false); notice("authNotice","ออกจากระบบแล้ว","ok");
-});
 
-document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));
-  ["write","list","calendar"].forEach(name=>$(name+"Panel").classList.toggle("hidden",name!==btn.dataset.tab));
-  if(btn.dataset.tab==="list") renderEntries();
-  if(btn.dataset.tab==="calendar") renderCalendar();
-}));
-$("moods").addEventListener("click",e=>{
-  const btn=e.target.closest("[data-mood]"); if(!btn)return;
-  selectedMood=btn.dataset.mood;
-  document.querySelectorAll(".mood").forEach(b=>b.classList.toggle("active",b===btn));
-});
-function clearImage(){
-  imageData=null; $("diaryImage").value=""; $("imagePreview").src=""; $("imagePreview").style.display="none"; $("removeImageBtn").classList.add("hidden");
-}
-$("diaryImage").addEventListener("change",()=>{
-  const file=$("diaryImage").files[0]; if(!file)return;
-  if(!file.type.startsWith("image/")){notice("appNotice","ไฟล์นี้ไม่ใช่รูปภาพ","err");return;}
-  if(file.size>1.5*1024*1024){notice("appNotice","รูปภาพมีขนาดเกิน 1.5 MB กรุณาเลือกรูปที่เล็กกว่านี้","err");$("diaryImage").value="";return;}
-  const reader=new FileReader();
-  reader.onload=()=>{imageData=reader.result;$("imagePreview").src=imageData;$("imagePreview").style.display="block";$("removeImageBtn").classList.remove("hidden");};
-  reader.readAsDataURL(file);
-});
-$("removeImageBtn").addEventListener("click",clearImage);
+    saveSession(data);
 
-function resetForm(){
-  $("diaryForm").reset(); editingId=null; selectedMood="😊 มีความสุข"; imageData=null;
-  document.querySelectorAll(".mood").forEach(b=>b.classList.toggle("active",b.dataset.mood===selectedMood));
-  clearImage(); $("diaryDate").value=todayISO(); $("formHeading").textContent="📝 เขียนบันทึกใหม่";
-  $("saveBtn").textContent="💾 บันทึกไดอารี่"; $("cancelBtn").classList.add("hidden");
-}
-$("cancelBtn").addEventListener("click",resetForm);
-$("diaryForm").addEventListener("submit",async e=>{
-  e.preventDefault(); clearNotice("appNotice");
-  const title=$("diaryTitle").value.trim(), content=$("diaryContent").value.trim();
-  if(!title||!content){notice("appNotice","กรุณากรอกหัวข้อและเรื่องราวของวันนี้","err");return;}
-  const payload={title,mood:selectedMood,content,song:$("diarySong").value.trim()||null,image_data:imageData,diary_date:$("diaryDate").value||todayISO()};
-  const btn=$("saveBtn");btn.disabled=true;btn.textContent="กำลังบันทึก...";
-  try{
-    if(editingId!==null) await api("?id=eq."+encodeURIComponent(editingId),{method:"PATCH",body:payload});
-    else await api("",{method:"POST",body:payload});
-    notice("appNotice",editingId!==null?"แก้ไขไดอารี่เรียบร้อยแล้ว 💗":"บันทึกไดอารี่เรียบร้อยแล้ว 💗","ok");
-    resetForm(); await loadEntries();
-    document.querySelector('[data-tab="list"]').click();
-  }catch(err){notice("appNotice","บันทึกไม่สำเร็จ: "+err.message,"err");}
-  finally{btn.disabled=false;if(editingId===null)btn.textContent="💾 บันทึกไดอารี่";}
-});
-async function loadEntries(){
-  $("entryList").innerHTML='<div class="empty">กำลังโหลดบันทึก...</div>';
-  try{
-    entries=await api("?select=id,title,mood,content,song,image_data,diary_date,created_at&order=diary_date.desc,created_at.desc");
-    renderEntries(); renderCalendar();
-  }catch(err){
-    notice("appNotice","โหลดไดอารี่ไม่สำเร็จ: "+err.message+"\\nตรวจสอบว่ารัน SQL ตั้งค่าตารางและ RLS แล้ว","err");
-    $("entryList").innerHTML='<div class="empty">ยังโหลดข้อมูลไม่ได้</div>';
-  }
-}
-function renderEntries(){
-  const term=$("searchInput").value.trim().toLocaleLowerCase();
-  const mood=$("filterMood").value;
-  const filtered=entries.filter(x=>(!mood||x.mood===mood)&&(!term||(x.title+" "+x.content+" "+(x.song||"")).toLocaleLowerCase().includes(term)));
-  if(!filtered.length){$("entryList").innerHTML='<div class="empty">ยังไม่มีบันทึกที่ตรงกับการค้นหา 🌷</div>';return;}
-  $("entryList").innerHTML=filtered.map(x=>`
-    <article class="entry">
-      <div class="entry-head"><div><h3>${safe(x.title)}</h3><div class="meta">${safe(x.diary_date||"")} · ${safe(x.mood||"")}</div></div></div>
-      <div class="entry-content">${safe(x.content)}</div>
-      ${x.song?`<p class="meta">🎵 ${safe(x.song)}</p>`:""}
-      ${x.image_data?`<img src="${safe(x.image_data)}" alt="รูปประกอบไดอารี่">`:""}
-      <div class="entry-actions"><button class="btn btn-soft" type="button" data-edit="${safe(x.id)}">✏️ แก้ไข</button><button class="btn btn-danger" type="button" data-delete="${safe(x.id)}">🗑️ ลบ</button></div>
-    </article>`).join("");
-}
-$("entryList").addEventListener("click",async e=>{
-  const edit=e.target.closest("[data-edit]"), del=e.target.closest("[data-delete]");
-  if(edit){const item=entries.find(x=>String(x.id)===edit.dataset.edit);if(!item)return;
-    editingId=item.id;$("diaryTitle").value=item.title;$("diaryContent").value=item.content;$("diarySong").value=item.song||"";$("diaryDate").value=item.diary_date||todayISO();
-    selectedMood=item.mood||"😊 มีความสุข";document.querySelectorAll(".mood").forEach(b=>b.classList.toggle("active",b.dataset.mood===selectedMood));
-    imageData=item.image_data||null;if(imageData){$("imagePreview").src=imageData;$("imagePreview").style.display="block";$("removeImageBtn").classList.remove("hidden");}else clearImage();
-    $("formHeading").textContent="✏️ แก้ไขไดอารี่";$("saveBtn").textContent="บันทึกการแก้ไข";$("cancelBtn").classList.remove("hidden");document.querySelector('[data-tab="write"]').click();window.scrollTo({top:0,behavior:"smooth"});
-  }
-  if(del){const item=entries.find(x=>String(x.id)===del.dataset.delete);if(!item||!confirm("ต้องการลบบันทึก “"+item.title+"” ใช่ไหม?"))return;
-    try{await api("?id=eq."+encodeURIComponent(item.id),{method:"DELETE",prefer:"return=minimal"});notice("appNotice","ลบบันทึกแล้ว","ok");await loadEntries();}
-    catch(err){notice("appNotice","ลบไม่สำเร็จ: "+err.message,"err");}
-  }
-});
-$("searchInput").addEventListener("input",renderEntries);
-$("filterMood").addEventListener("change",renderEntries);
-
-function renderCalendar(){
-  const year=monthCursor.getFullYear(), month=monthCursor.getMonth();
-  $("monthLabel").textContent=new Intl.DateTimeFormat("th-TH",{month:"long",year:"numeric"}).format(monthCursor);
-  const first=new Date(year,month,1).getDay(), days=new Date(year,month+1,0).getDate(), today=todayISO();
-  const names=["อา","จ","อ","พ","พฤ","ศ","ส"];
-  let html=names.map(n=>`<div class="day-name">${n}</div>`).join("");
-  for(let i=0;i<first;i++)html+='<div class="day" style="visibility:hidden"></div>';
-  for(let d=1;d<=days;d++){
-    const iso=`${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-    const has=entries.some(x=>x.diary_date===iso);
-    html+=`<button class="day ${has?"has-entry":""} ${iso===today?"today":""}" type="button" data-date="${iso}">${d}${has?" ♥":""}</button>`;
-  }
-  $("calendarGrid").innerHTML=html;
-}
-$("prevMonth").addEventListener("click",()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderCalendar();});
-$("nextMonth").addEventListener("click",()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderCalendar();});
-$("calendarGrid").addEventListener("click",e=>{
-  const btn=e.target.closest("[data-date]");if(!btn)return;
-  const found=entries.filter(x=>x.diary_date===btn.dataset.date);
-  $("calendarEntries").innerHTML=`<hr><h2>บันทึกวันที่ ${safe(btn.dataset.date)}</h2>`+(found.length?found.map(x=>`<div class="entry"><h3>${safe(x.title)}</h3><div class="meta">${safe(x.mood||"")}</div><div class="entry-content">${safe(x.content)}</div></div>`).join(""):'<p class="empty">วันนี้ยังไม่มีบันทึก</p>');
-});
-
-async function start(){
-  $("diaryDate").value=todayISO();
-  session=getSession();
-  if(session?.access_token){
     showApp(true);
-    try{
-      const res=await fetch(AUTH+"/user",{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});
-      if(!res.ok && !(await refreshSession())){saveSession(null);showApp(false);return;}
-      await loadEntries();
-    }catch{showApp(false);}
-  }else showApp(false);
+
+    await loadEntries();
+
+  } else {
+
+    notice(
+      "authNotice",
+      "สมัครบัญชีเรียบร้อยแล้ว กรุณาเข้าสู่ระบบ",
+      "ok"
+    );
+
+  }
 }
+
+
+// =====================================
+// AUTH MODE
+// =====================================
+
+function setAuthMode(mode) {
+
+  authMode = mode;
+
+  $("authHeading").textContent =
+    mode === "signup"
+      ? "💗 สมัครสมาชิกไดอารี่ส่วนตัว"
+      : "💗 เข้าสู่ไดอารี่ส่วนตัว";
+
+  $("signupFields").classList.toggle(
+    "hidden",
+    mode !== "signup"
+  );
+
+  $("userAge").required = mode === "signup";
+
+  $("birthYear").required = mode === "signup";
+
+  $("password").autocomplete =
+    mode === "signup"
+      ? "new-password"
+      : "current-password";
+
+  $("loginBtn").textContent =
+    mode === "signup"
+      ? "สมัครสมาชิก"
+      : "เข้าสู่ระบบ";
+
+  $("signupBtn").textContent =
+    mode === "signup"
+      ? "มีบัญชีแล้ว? เข้าสู่ระบบ"
+      : "ยังไม่มีบัญชี? สมัครสมาชิก";
+
+  clearNotice("authNotice");
+}
+
+
+// =====================================
+// SIGNUP / LOGIN EVENTS
+// =====================================
+
+$("signupBtn").addEventListener("click", () => {
+
+  setAuthMode(
+    authMode === "signup"
+      ? "login"
+      : "signup"
+  );
+
+});
+
+
+$("loginForm").addEventListener("submit", async e => {
+
+  e.preventDefault();
+
+  clearNotice("authNotice");
+
+  const username = $("username").value.trim();
+
+  const password = $("password").value;
+
+  if (username.length < 3 || username.length > 32) {
+
+    notice(
+      "authNotice",
+      "ชื่อต้องมีความยาว 3-32 ตัวอักษร",
+      "err"
+    );
+
+    return;
+  }
+
+  if (password.length < 6) {
+
+    notice(
+      "authNotice",
+      "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร",
+      "err"
+    );
+
+    return;
+  }
+
+  const btn = $("loginBtn");
+
+  btn.disabled = true;
+
+  btn.textContent = "กำลังดำเนินการ...";
+
+  try {
+
+    if (authMode === "signup") {
+
+      const age = Number($("userAge").value);
+
+      const birthYear = Number($("birthYear").value);
+
+      const currentYear = new Date().getFullYear();
+
+      if (
+        !Number.isInteger(age) ||
+        age < 13 ||
+        age > 120
+      ) {
+        throw new Error("กรุณากรอกอายุให้ถูกต้อง");
+      }
+
+      if (
+        !Number.isInteger(birthYear) ||
+        birthYear < 1900 ||
+        birthYear > currentYear
+      ) {
+        throw new Error("กรุณากรอกปีเกิดให้ถูกต้อง");
+      }
+
+      const calculatedAge = currentYear - birthYear;
+
+      if (
+        calculatedAge !== age &&
+        calculatedAge !== age + 1
+      ) {
+        throw new Error(
+          "อายุและปีเกิดไม่สอดคล้องกัน กรุณาตรวจสอบ"
+        );
+      }
+
+      await signup(
+        username,
+        password,
+        age,
+        birthYear
+      );
+
+    } else {
+
+      await login(username, password);
+
+    }
+
+  } catch (err) {
+
+    notice(
+      "authNotice",
+      err.message,
+      "err"
+    );
+
+  } finally {
+
+    btn.disabled = false;
+
+    btn.textContent =
+      authMode === "signup"
+        ? "สมัครสมาชิก"
+        : "เข้าสู่ระบบ";
+
+  }
+
+});
+
+
+// =====================================
+// LOGOUT
+// =====================================
+
+$("logoutBtn").addEventListener("click", async () => {
+
+  try {
+
+    if (session?.access_token) {
+
+      await fetch(AUTH + "/logout", {
+
+        method: "POST",
+
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + session.access_token
+        }
+
+      });
+
+    }
+
+  } catch {}
+
+  saveSession(null);
+
+  entries = [];
+
+  showApp(false);
+
+  setAuthMode("signup");
+
+  notice(
+    "authNotice",
+    "ออกจากระบบแล้ว",
+    "ok"
+  );
+
+});
+
+
+// =====================================
+// NAVIGATION TABS
+// =====================================
+
+document.querySelectorAll(".tab").forEach(btn => {
+
+  btn.addEventListener("click", () => {
+
+    document.querySelectorAll(".tab").forEach(b => {
+
+      b.classList.toggle("active", b === btn);
+
+    });
+
+    ["write", "list", "calendar"].forEach(name => {
+
+      $(name + "Panel").classList.toggle(
+        "hidden",
+        name !== btn.dataset.tab
+      );
+
+    });
+
+    if (btn.dataset.tab === "list") {
+      renderEntries();
+    }
+
+    if (btn.dataset.tab === "calendar") {
+      renderCalendar();
+    }
+
+  });
+
+});
+
+
+// =====================================
+// MOOD SELECTION
+// =====================================
+
+$("moods").addEventListener("click", e => {
+
+  const btn = e.target.closest("[data-mood]");
+
+  if (!btn) return;
+
+  selectedMood = btn.dataset.mood;
+
+  document.querySelectorAll(".mood").forEach(b => {
+
+    b.classList.toggle("active", b === btn);
+
+  });
+
+});
+
+
+// =====================================
+// IMAGE
+// =====================================
+
+function clearImage() {
+
+  imageData = null;
+
+  $("diaryImage").value = "";
+
+  $("imagePreview").src = "";
+
+  $("imagePreview").style.display = "none";
+
+  $("removeImageBtn").classList.add("hidden");
+
+}
+
+
+$("diaryImage").addEventListener("change", () => {
+
+  const file = $("diaryImage").files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+
+    notice(
+      "appNotice",
+      "ไฟล์นี้ไม่ใช่รูปภาพ",
+      "err"
+    );
+
+    $("diaryImage").value = "";
+
+    return;
+  }
+
+  if (file.size > 1.5 * 1024 * 1024) {
+
+    notice(
+      "appNotice",
+      "รูปภาพมีขนาดเกิน 1.5 MB กรุณาเลือกรูปที่เล็กกว่านี้",
+      "err"
+    );
+
+    $("diaryImage").value = "";
+
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+
+    imageData = reader.result;
+
+    $("imagePreview").src = imageData;
+
+    $("imagePreview").style.display = "block";
+
+    $("removeImageBtn").classList.remove("hidden");
+
+  };
+
+  reader.readAsDataURL(file);
+
+});
+
+
+$("removeImageBtn").addEventListener("click", clearImage);
+
+
+// =====================================
+// RESET DIARY FORM
+// =====================================
+
+function resetForm() {
+
+  $("diaryForm").reset();
+
+  editingId = null;
+
+  selectedMood = "😊 มีความสุข";
+
+  imageData = null;
+
+  document.querySelectorAll(".mood").forEach(b => {
+
+    b.classList.toggle(
+      "active",
+      b.dataset.mood === selectedMood
+    );
+
+  });
+
+  clearImage();
+
+  $("diaryDate").value = todayISO();
+
+  $("formHeading").textContent = "📝 เขียนบันทึกใหม่";
+
+  $("saveBtn").textContent = "💾 บันทึกไดอารี่";
+
+  $("cancelBtn").classList.add("hidden");
+
+}
+
+
+$("cancelBtn").addEventListener("click", resetForm);
+
+
+// =====================================
+// SAVE DIARY
+// =====================================
+
+$("diaryForm").addEventListener("submit", async e => {
+
+  e.preventDefault();
+
+  clearNotice("appNotice");
+
+  const title = $("diaryTitle").value.trim();
+
+  const content = $("diaryContent").value.trim();
+
+  if (!title || !content) {
+
+    notice(
+      "appNotice",
+      "กรุณากรอกหัวข้อและเรื่องราวของวันนี้",
+      "err"
+    );
+
+    return;
+  }
+
+  const payload = {
+
+    title,
+
+    mood: selectedMood,
+
+    content,
+
+    song: $("diarySong").value.trim() || null,
+
+    image_data: imageData,
+
+    diary_date: $("diaryDate").value || todayISO()
+
+  };
+
+  const btn = $("saveBtn");
+
+  btn.disabled = true;
+
+  btn.textContent = "กำลังบันทึก...";
+
+  try {
+
+    const isEditing = editingId !== null;
+
+    if (isEditing) {
+
+      await api(
+        "?id=eq." + encodeURIComponent(editingId),
+        {
+          method: "PATCH",
+          body: payload
+        }
+      );
+
+    } else {
+
+      await api("", {
+        method: "POST",
+        body: payload
+      });
+
+    }
+
+    notice(
+      "appNotice",
+      isEditing
+        ? "แก้ไขไดอารี่เรียบร้อยแล้ว 💗"
+        : "บันทึกไดอารี่เรียบร้อยแล้ว 💗",
+      "ok"
+    );
+
+    resetForm();
+
+    await loadEntries();
+
+    document.querySelector('[data-tab="list"]').click();
+
+  } catch (err) {
+
+    notice(
+      "appNotice",
+      "บันทึกไม่สำเร็จ: " + err.message,
+      "err"
+    );
+
+  } finally {
+
+    btn.disabled = false;
+
+    if (editingId === null) {
+      btn.textContent = "💾 บันทึกไดอารี่";
+    }
+
+  }
+
+});
+
+
+// =====================================
+// LOAD DIARY
+// =====================================
+
+async function loadEntries() {
+
+  $("entryList").innerHTML =
+    '<div class="empty">กำลังโหลดบันทึก...</div>';
+
+  try {
+
+    entries = await api(
+      "?select=id,title,mood,content,song,image_data,diary_date,created_at&order=diary_date.desc,created_at.desc"
+    );
+
+    renderEntries();
+
+    renderCalendar();
+
+  } catch (err) {
+
+    notice(
+      "appNotice",
+      "โหลดไดอารี่ไม่สำเร็จ: " +
+      err.message +
+      "\nตรวจสอบว่ารัน SQL ตั้งค่าตารางและ RLS แล้ว",
+      "err"
+    );
+
+    $("entryList").innerHTML =
+      '<div class="empty">ยังโหลดข้อมูลไม่ได้</div>';
+
+  }
+
+}
+
+
+// =====================================
+// RENDER DIARY LIST
+// =====================================
+
+function renderEntries() {
+
+  const term = $("searchInput").value
+    .trim()
+    .toLocaleLowerCase();
+
+  const mood = $("filterMood").value;
+
+  const filtered = entries.filter(x =>
+
+    (!mood || x.mood === mood) &&
+
+    (!term ||
+      (
+        x.title + " " +
+        x.content + " " +
+        (x.song || "")
+      )
+      .toLocaleLowerCase()
+      .includes(term)
+    )
+
+  );
+
+  if (!filtered.length) {
+
+    $("entryList").innerHTML =
+      '<div class="empty">ยังไม่มีบันทึกที่ตรงกับการค้นหา 🌷</div>';
+
+    return;
+  }
+
+  $("entryList").innerHTML = filtered.map(x => `
+
+    <article class="entry">
+
+      <div class="entry-head">
+
+        <div>
+
+          <h3>${safe(x.title)}</h3>
+
+          <div class="meta">
+            ${safe(x.diary_date || "")} · ${safe(x.mood || "")}
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="entry-content">
+        ${safe(x.content)}
+      </div>
+
+      ${x.song
+        ? `<p class="meta">🎵 ${safe(x.song)}</p>`
+        : ""
+      }
+
+      ${x.image_data
+        ? `<img src="${safe(x.image_data)}" alt="รูปประกอบไดอารี่">`
+        : ""
+      }
+
+      <div class="entry-actions">
+
+        <button
+          class="btn btn-soft"
+          type="button"
+          data-edit="${safe(x.id)}">
+          ✏️ แก้ไข
+        </button>
+
+        <button
+          class="btn btn-danger"
+          type="button"
+          data-delete="${safe(x.id)}">
+          🗑️ ลบ
+        </button>
+
+      </div>
+
+    </article>
+
+  `).join("");
+
+}
+
+
+// =====================================
+// EDIT / DELETE DIARY
+// =====================================
+
+$("entryList").addEventListener("click", async e => {
+
+  const edit = e.target.closest("[data-edit]");
+
+  const del = e.target.closest("[data-delete]");
+
+
+  if (edit) {
+
+    const item = entries.find(
+      x => String(x.id) === edit.dataset.edit
+    );
+
+    if (!item) return;
+
+    editingId = item.id;
+
+    $("diaryTitle").value = item.title;
+
+    $("diaryContent").value = item.content;
+
+    $("diarySong").value = item.song || "";
+
+    $("diaryDate").value = item.diary_date || todayISO();
+
+    selectedMood = item.mood || "😊 มีความสุข";
+
+    document.querySelectorAll(".mood").forEach(b => {
+
+      b.classList.toggle(
+        "active",
+        b.dataset.mood === selectedMood
+      );
+
+    });
+
+    imageData = item.image_data || null;
+
+    if (imageData) {
+
+      $("imagePreview").src = imageData;
+
+      $("imagePreview").style.display = "block";
+
+      $("removeImageBtn").classList.remove("hidden");
+
+    } else {
+
+      clearImage();
+
+    }
+
+    $("formHeading").textContent = "✏️ แก้ไขไดอารี่";
+
+    $("saveBtn").textContent = "บันทึกการแก้ไข";
+
+    $("cancelBtn").classList.remove("hidden");
+
+    document.querySelector('[data-tab="write"]').click();
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+  }
+
+
+  if (del) {
+
+    const item = entries.find(
+      x => String(x.id) === del.dataset.delete
+    );
+
+    if (
+      !item ||
+      !confirm("ต้องการลบบันทึก “" + item.title + "” ใช่ไหม?")
+    ) return;
+
+    try {
+
+      await api(
+        "?id=eq." + encodeURIComponent(item.id),
+        {
+          method: "DELETE",
+          prefer: "return=minimal"
+        }
+      );
+
+      notice(
+        "appNotice",
+        "ลบบันทึกแล้ว",
+        "ok"
+      );
+
+      await loadEntries();
+
+    } catch (err) {
+
+      notice(
+        "appNotice",
+        "ลบไม่สำเร็จ: " + err.message,
+        "err"
+      );
+
+    }
+
+  }
+
+});
+
+
+// =====================================
+// SEARCH / FILTER
+// =====================================
+
+$("searchInput").addEventListener(
+  "input",
+  renderEntries
+);
+
+$("filterMood").addEventListener(
+  "change",
+  renderEntries
+);
+
+
+// =====================================
+// CALENDAR
+// =====================================
+
+function renderCalendar() {
+
+  const year = monthCursor.getFullYear();
+
+  const month = monthCursor.getMonth();
+
+  $("monthLabel").textContent =
+    new Intl.DateTimeFormat("th-TH", {
+      month: "long",
+      year: "numeric"
+    }).format(monthCursor);
+
+  const first = new Date(year, month, 1).getDay();
+
+  const days = new Date(year, month + 1, 0).getDate();
+
+  const today = todayISO();
+
+  const names = [
+    "อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"
+  ];
+
+  let html = names.map(n =>
+    `<div class="day-name">${n}</div>`
+  ).join("");
+
+  for (let i = 0; i < first; i++) {
+
+    html +=
+      '<div class="day" style="visibility:hidden"></div>';
+
+  }
+
+  for (let d = 1; d <= days; d++) {
+
+    const iso =
+      `${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+
+    const has = entries.some(
+      x => x.diary_date === iso
+    );
+
+    html += `
+
+      <button
+        class="day ${has ? "has-entry" : ""} ${iso === today ? "today" : ""}"
+        type="button"
+        data-date="${iso}">
+        ${d}${has ? " ♥" : ""}
+      </button>
+
+    `;
+
+  }
+
+  $("calendarGrid").innerHTML = html;
+
+}
+
+
+$("prevMonth").addEventListener("click", () => {
+
+  monthCursor.setMonth(
+    monthCursor.getMonth() - 1
+  );
+
+  renderCalendar();
+
+});
+
+
+$("nextMonth").addEventListener("click", () => {
+
+  monthCursor.setMonth(
+    monthCursor.getMonth() + 1
+  );
+
+  renderCalendar();
+
+});
+
+
+$("calendarGrid").addEventListener("click", e => {
+
+  const btn = e.target.closest("[data-date]");
+
+  if (!btn) return;
+
+  const found = entries.filter(
+    x => x.diary_date === btn.dataset.date
+  );
+
+  $("calendarEntries").innerHTML =
+
+    `<hr><h2>บันทึกวันที่ ${safe(btn.dataset.date)}</h2>` +
+
+    (
+
+      found.length
+
+        ? found.map(x => `
+
+            <div class="entry">
+
+              <h3>${safe(x.title)}</h3>
+
+              <div class="meta">
+                ${safe(x.mood || "")}
+              </div>
+
+              <div class="entry-content">
+                ${safe(x.content)}
+              </div>
+
+            </div>
+
+          `).join("")
+
+        : '<p class="empty">วันนี้ยังไม่มีบันทึก</p>'
+
+    );
+
+});
+
+
+// =====================================
+// START APPLICATION
+// =====================================
+
+async function start() {
+
+  $("diaryDate").value = todayISO();
+
+  session = getSession();
+
+  if (session?.access_token) {
+
+    showApp(true);
+
+    try {
+
+      const res = await fetch(
+        AUTH + "/user",
+        {
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + session.access_token
+          }
+        }
+      );
+
+      if (!res.ok && !(await refreshSession())) {
+
+        saveSession(null);
+
+        showApp(false);
+
+        return;
+      }
+
+      await loadEntries();
+
+    } catch {
+
+      showApp(false);
+
+    }
+
+  } else {
+
+    showApp(false);
+
+  }
+
+}
+
 start();
+
 </script>
+
 </body>
 </html>
